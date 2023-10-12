@@ -18,7 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-extern void initialise_monitor_handles(void);
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -48,6 +48,7 @@ extern void initialise_monitor_handles(void);
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
 
 /* USER CODE END PFP */
 
@@ -56,13 +57,15 @@ static void MX_GPIO_Init(void);
 
 /* USER CODE END 0 */
 
+int x = 1;
+
 /**
   * @brief  The application entry point.
   * @retval int
   */
 int main(void)
 {
-	initialise_monitor_handles();
+
   /* USER CODE BEGIN 1 */
 
   /* USER CODE END 1 */
@@ -91,65 +94,55 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  int x = 0;
   while (1)
   {
-	  while(HAL_GPIO_ReadPin(Button1_GPIO_Port, Button1_Pin)== GPIO_PIN_SET);
-	  HAL_Delay(50);
-	  while(HAL_GPIO_ReadPin(Button1_GPIO_Port, Button1_Pin)== GPIO_PIN_RESET);
-	  HAL_Delay(50);
-	  x++;
-	  if(x == 1)
-	  {
-		  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
-		  printf("pali sie dioda1\n");
-	  }
-	  else
-	  {
-		  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_RESET);
-	  }
-	  if(x == 2)
-	  {
-		  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_SET);
-		  printf("pali sie dioda2\n");
-	  }
-	  else
-	  {
-		  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_RESET);
-	  }
-	  if(x == 3)
-	  {
-		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_SET);
-		  printf("pali sie dioda3\n");
-	  }
-	  else
-	  {
-		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_RESET);
-	  }
-	  if(x == 4)
-	  {
-		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_SET);
-		  printf("pali sie dioda4\n");
-	  }
-	  else
-	  {
-		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_RESET);
-	  }
+	 HAL_Delay(1000);
 
-	  if(x > 4)
-	  {
-		  x = 0;
-	  }
+		  if(x == 1)
+		  {
+			  HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+			  printf("pali sie dioda1\n");
+		  }
+		  else
+		  {
+			  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_RESET);
+		  }
+		  if(x == 2)
+		  {
+			  HAL_GPIO_TogglePin(LD4_GPIO_Port, LD4_Pin);
+			  printf("pali sie dioda2\n");
+		  }
+		  else
+		  {
+			  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_RESET);
+		  }
+		  if(x == 3)
+		  {
+			  HAL_GPIO_TogglePin(LD5_GPIO_Port, LD5_Pin);
+			  printf("pali sie dioda3\n");
+		  }
+		  else
+		  {
+			  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_RESET);
+		  }
+		  if(x == 4)
+		  {
+			  HAL_GPIO_TogglePin(LD6_GPIO_Port, LD6_Pin);
+			  printf("pali sie dioda4\n");
+		  }
+		  else
+			{
 
-
+			  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_RESET);
+			}
 
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
+  }
   /* USER CODE END 3 */
-  	  }
 }
+
 /**
   * @brief System Clock Configuration
   * @retval None
@@ -259,7 +252,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : Button1_Pin */
   GPIO_InitStruct.Pin = Button1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(Button1_GPIO_Port, &GPIO_InitStruct);
 
@@ -332,10 +325,23 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Alternate = GPIO_AF4_I2C1;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+
 }
 
 /* USER CODE BEGIN 4 */
 
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	x++;
+
+	  if(x > 4)
+	  {
+		  x = 1;
+	  }
+}
 /* USER CODE END 4 */
 
 /**
