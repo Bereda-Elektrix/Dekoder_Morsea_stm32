@@ -91,26 +91,58 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  int x = 0;
   while (1)
   {
-	  if(HAL_GPIO_ReadPin(Button1_GPIO_Port, Button1_Pin)== GPIO_PIN_SET)
+	  while(HAL_GPIO_ReadPin(Button1_GPIO_Port, Button1_Pin)== GPIO_PIN_SET);
+	  HAL_Delay(50);
+	  while(HAL_GPIO_ReadPin(Button1_GPIO_Port, Button1_Pin)== GPIO_PIN_RESET);
+	  HAL_Delay(50);
+	  x++;
+	  if(x == 1)
 	  {
 		  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
-		  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_SET);
-		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_SET);
-		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_SET);
-		  printf("przycisk jest wcisniety\n");
-		  HAL_Delay(500);
+		  printf("pali sie dioda1\n");
 	  }
 	  else
-		{
+	  {
 		  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_RESET);
+	  }
+	  if(x == 2)
+	  {
+		  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_SET);
+		  printf("pali sie dioda2\n");
+	  }
+	  else
+	  {
 		  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_RESET);
- 		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_RESET);
- 		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_RESET);
- 		  printf("przycisk jest zwolniony\n");
-		  HAL_Delay(500);
-		}
+	  }
+	  if(x == 3)
+	  {
+		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_SET);
+		  printf("pali sie dioda3\n");
+	  }
+	  else
+	  {
+		  HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_RESET);
+	  }
+	  if(x == 4)
+	  {
+		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_SET);
+		  printf("pali sie dioda4\n");
+	  }
+	  else
+	  {
+		  HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_RESET);
+	  }
+
+	  if(x > 4)
+	  {
+		  x = 0;
+	  }
+
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
