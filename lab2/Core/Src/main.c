@@ -404,11 +404,13 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 uint16_t pwm = 0;
 uint16_t kierunek = 0;
+uint16_t timer = 800;
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
 if(GPIO_Pin==Button1_Pin)
 {
-
+		timer = 800;
+		__HAL_TIM_SET_AUTORELOAD(&htim3,timer -1);
 		HAL_TIM_Base_Start_IT(&htim3);
 }
 }
@@ -417,8 +419,19 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
 	if(htim->Instance == TIM3)
 	{
-
-
+		if(HAL_GPIO_ReadPin(Button1_GPIO_Port,Button1_Pin) == GPIO_PIN_SET)
+		{
+		if(timer >25)
+		{
+			timer /=2;
+		}
+		__HAL_TIM_SET_AUTORELOAD(&htim3,timer -1);
+		}
+	}
+	else
+	{
+		timer = 800;
+	}
 pwm +=kierunek;
 if(pwm >= 1000)
 {
@@ -434,7 +447,6 @@ HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 __HAL_TIM_SET_COMPARE(&htim4,TIM_CHANNEL_1, pwm);
 }
 
-}
 
 /* USER CODE END 4 */
 
