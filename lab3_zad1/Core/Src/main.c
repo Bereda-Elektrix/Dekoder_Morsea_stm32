@@ -95,18 +95,41 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint8_t CFG_REG_A_M_reg = 0x60;
+
+  uint8_t CFG_REG_A_M_val = 0b10000100;
+
+  uint8_t CFG_REG_B_M_reg = 0x61;
+
+  uint8_t CFG_REG_B_M_val = 0b00000011;
+
   uint8_t odczyt = 0x1E << 1;
   uint8_t WHO_AM_I_reg = 0x4F;
 
   uint8_t acc_i2c_addr = 0b01000000 ;
 
-  uint8_t i2c_rx_buf[10];
+  uint8_t i2c_rx_buf[10],i2c_tx_buf[10];
+
+  i2c_tx_buf[0] = CFG_REG_A_M_val;
+  HAL_I2C_Mem_Write(&hi2c1,odczyt,CFG_REG_A_M_reg, 1, i2c_tx_buf, 1, 50);
+
+  i2c_tx_buf[0] = CFG_REG_B_M_val;
+  HAL_I2C_Mem_Write(&hi2c1,odczyt,CFG_REG_B_M_reg, 1, i2c_tx_buf, 1, 50);
 
 
+  HAL_I2C_Mem_Read(&hi2c1,odczyt,CFG_REG_A_M_reg, 1, i2c_rx_buf, 1, 50);
+
+  printf("oczekuje: %d dotarlo : %d\n", CFG_REG_A_M_val, i2c_rx_buf[0]);
+
+  HAL_I2C_Mem_Read(&hi2c1,odczyt,CFG_REG_B_M_reg, 1, i2c_rx_buf, 1, 50);
+
+  printf("oczekuje: %d dotarlo : %d\n", CFG_REG_B_M_val, i2c_rx_buf[0]);
 
 
 
   HAL_I2C_Mem_Read(&hi2c1, odczyt, WHO_AM_I_reg, 1, i2c_rx_buf,1, 50);
+
+
 
   printf("WHO_AM_I register value: %d\ndotarlo: %d\n", acc_i2c_addr, i2c_rx_buf[0]  );
   while (1)
