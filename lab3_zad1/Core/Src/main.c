@@ -132,20 +132,39 @@ int main(void)
 
 
   printf("WHO_AM_I register value: %d\ndotarlo: %d\n", acc_i2c_addr, i2c_rx_buf[0]  );
+
+
+
+uint8_t OUTX_L_REG_M_reg = 0x68;
+
+int16_t mag_x,mag_y,mag_z;
+float mag_x_mG,mag_y_mG,mag_z_mG;
+
+float m_czulosc = 1.5;
+
+
   while (1)
   {
+	  HAL_I2C_Mem_Read(&hi2c1, odczyt, OUTX_L_REG_M_reg, 1, i2c_rx_buf, 6, 50);
+
+	  	  mag_x = i2c_rx_buf[0] | i2c_rx_buf[1] << 8;
+	  	  mag_y = i2c_rx_buf[2] | i2c_rx_buf[3] << 8;
+	  	  mag_z = i2c_rx_buf[4] | i2c_rx_buf[5] << 8;
+
+	  	  mag_x_mG = mag_x * m_czulosc;
+	  	  mag_y_mG = mag_y * m_czulosc;
+	  	  mag_z_mG = mag_z * m_czulosc;
+	  	  //printf("x: %d \t y:%d \t z:%d\n", gyro_x,gyro_y,gyro_z);
+	  	  printf("x: %1.3f mG \t y:%1.3f mG \t z:%1.3f g\n", mag_x_mG,mag_y_mG,mag_z_mG);
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
-
-
-
-
-
   }
   /* USER CODE END 3 */
 }
+
 
 /**
   * @brief System Clock Configuration
